@@ -49,6 +49,7 @@ var DATA={"version": 1, "updated": "2026-11-30", "cities": [{"n": "الخرطو�
 var MO=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 var DAYN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 var WMO={0:["صافي","sun"],1:["صافي غالباً","sun"],2:["غيوم متفرقة","pc"],3:["غائم","cl"],45:["ضباب","fog"],48:["ضباب","fog"],51:["رذاذ","rain"],53:["رذاذ","rain"],55:["رذاذ","rain"],56:["رذاذ بارد","rain"],57:["رذاذ بارد","rain"],61:["مطر خفيف","rain"],63:["مطر","rain"],65:["مطر غزير","rain"],66:["مطر بارد","rain"],67:["مطر بارد","rain"],71:["ثلج","cl"],73:["ثلج","cl"],75:["ثلج","cl"],77:["ثلج","cl"],80:["زخات مطر","rain"],81:["زخات مطر","rain"],82:["زخات غزيرة","rain"],85:["زخات","rain"],86:["زخات","rain"],95:["عاصفة رعدية","storm"],96:["عاصفة رعدية وبرد","storm"],99:["عاصفة رعدية وبرد","storm"]};
+function T(x){return '<span class="l">'+Math.round(x)+'°</span>'}
 function ic(k){
  var sun='<circle cx="32" cy="32" r="11" fill="#f2a516"/><g stroke="#f2a516" stroke-width="3" stroke-linecap="round"><path d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M49 15l-5 5M20 44l-5 5"/></g>';
  var cloud='<path d="M18 46h30a9 9 0 0 0 1-18 13 13 0 0 0-25-3A11 11 0 0 0 18 46z" fill="#9fb3bf"/>';
@@ -91,14 +92,14 @@ function vWeather(){
  if(err)h+='<div class="off">ما في اتصال. بنعرض آخر طقس محفوظ ('+ago(wx.at)+').</div>';
  else if(Date.now()-wx.at>3*3600e3)h+='<div class="off">آخر تحديث '+ago(wx.at)+'.</div>';
  alerts(wx).forEach(function(x){h+='<div class="warn">'+esc(x)+'</div>'});
- h+='<div class="card"><div class="mut">'+esc(city().n)+' · الآن</div><div class="now">'+ic(w[1])+'<div><div class="big"><span class="l">'+Math.round(c.temperature_2m)+'°</span></div><div>'+w[0]+'</div></div></div>';
- h+='<div class="grid2"><div class="kv">الإحساس<b>'+Math.round(c.apparent_temperature)+'°</b></div><div class="kv">الرطوبة<b>'+Math.round(c.relative_humidity_2m)+'%</b></div><div class="kv">الريح<b>'+Math.round(c.wind_speed_10m)+' كم/س</b></div><div class="kv">اليوم<b><span class="l">'+Math.round(d.temperature_2m_min[0])+'° / '+Math.round(d.temperature_2m_max[0])+'°</span></b></div><div class="kv">احتمال المطر<b>'+Math.round(d.precipitation_probability_max[0]||0)+'%</b></div><div class="kv">كمية المطر<b>'+(d.precipitation_sum[0]||0)+' ملم</b></div></div>';
+ h+='<div class="card"><div class="mut">'+esc(city().n)+' · الآن</div><div class="now">'+ic(w[1])+'<div><div class="big">'+T(c.temperature_2m)+'</div><div>'+w[0]+'</div></div></div>';
+ h+='<div class="grid2"><div class="kv">الإحساس<b>'+T(c.apparent_temperature)+'</b></div><div class="kv">الرطوبة<b>'+Math.round(c.relative_humidity_2m)+'%</b></div><div class="kv">الريح<b>'+Math.round(c.wind_speed_10m)+' كم/س</b></div><div class="kv">اليوم<b>عظمى '+T(d.temperature_2m_max[0])+' · صغرى '+T(d.temperature_2m_min[0])+'</b></div><div class="kv">احتمال المطر<b>'+Math.round(d.precipitation_probability_max[0]||0)+'%</b></div><div class="kv">كمية المطر<b>'+(d.precipitation_sum[0]||0)+' ملم</b></div></div>';
  h+='<p class="src">آخر تحديث: '+ago(wx.at)+' · المصدر Open-Meteo</p></div>';return h}
 function vWeek(){
  if(!wx)return vWeather();
  var d=wx.daily,h='<div class="card"><h2>الأسبوع في '+esc(city().n)+'</h2>';
  for(var i=0;i<d.time.length;i++){var dt=new Date(d.time[i]+"T12:00:00"),w=WMO[d.weather_code[i]]||["--","cl"];
-  h+='<div class="day">'+ic(w[1])+'<div class="d"><b>'+(i==0?"اليوم":DAYN[dt.getDay()])+'</b> <span class="mut">'+dt.getDate()+" "+MO[dt.getMonth()]+'</span><div class="mut">'+w[0]+' · مطر '+Math.round(d.precipitation_probability_max[i]||0)+'%'+(d.precipitation_sum[i]>0?' ('+d.precipitation_sum[i]+' ملم)':'')+'</div></div><div class="t"><span class="l">'+Math.round(d.temperature_2m_min[i])+'° / '+Math.round(d.temperature_2m_max[i])+'°</span></div></div>'}
+  h+='<div class="day">'+ic(w[1])+'<div class="d"><b>'+(i==0?"اليوم":DAYN[dt.getDay()])+'</b> <span class="mut">'+dt.getDate()+" "+MO[dt.getMonth()]+'</span><div class="mut">'+w[0]+' · مطر '+Math.round(d.precipitation_probability_max[i]||0)+'%'+(d.precipitation_sum[i]>0?' ('+d.precipitation_sum[i]+' ملم)':'')+'</div></div><div class="t">'+T(d.temperature_2m_max[i])+'<div class="mut" style="font-weight:400">صغرى '+T(d.temperature_2m_min[i])+'</div></div></div>'}
  return h+'<p class="src">آخر تحديث: '+ago(wx.at)+'</p></div>'}
 function khm(){var p=new Date(Date.now()+ (new Date().getTimezoneOffset()*60000)+2*3600e3);return p.getMonth()+1}
 function vCrop(){
